@@ -14,6 +14,9 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import footballArena from "@/assets/football-arena.webp.asset.json";
+import moviesArena from "@/assets/movies-arena.webp.asset.json";
+import musicArena from "@/assets/music-arena.webp.asset.json";
 import {
   Dialog,
   DialogContent,
@@ -32,6 +35,12 @@ import {
 } from "@/lib/trivia";
 
 type View = "hub" | "round" | "results";
+
+const ARENA_PHOTOS: Partial<Record<ArenaId, string>> = {
+  movies: moviesArena.url,
+  music: musicArena.url,
+  football: footballArena.url,
+};
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -76,7 +85,6 @@ function Index() {
   const activeQuestions = QUESTIONS[activeArena];
   const currentQuestion = activeQuestions[questionIndex];
   const currentArena = ARENAS.find((arena) => arena.id === activeArena) ?? ARENAS[0];
-  const FeaturedIcon = ARENAS[0].icon;
   const accuracy = Math.round((correctAnswers / ROUND_QUESTION_COUNT) * 100);
 
   useEffect(() => {
@@ -181,7 +189,9 @@ function Index() {
                     Play movies <ArrowRight aria-hidden="true" />
                   </Button>
                 </div>
-                <div className="feature-art" aria-hidden="true"><FeaturedIcon /></div>
+                <div className="feature-photo-wrap" aria-hidden="true">
+                  <img className="feature-photo" src={moviesArena.url} alt="" />
+                </div>
               </div>
 
               <aside className="stats-aside" aria-label="Your score">
@@ -214,15 +224,18 @@ function Index() {
               <div className="arena-grid">
                 {ARENAS.map((arena) => {
                   const ArenaIcon = arena.icon;
+                  const arenaPhoto = ARENA_PHOTOS[arena.id];
                   return (
                     <Button
                       key={arena.id}
                       variant="ghost"
                       className="arena-tile"
                       data-tone={arena.tone}
+                      data-has-photo={Boolean(arenaPhoto)}
                       aria-label={`Play ${arena.name}`}
                       onClick={() => startRound(arena.id)}
                     >
+                      {arenaPhoto && <img className="arena-photo" src={arenaPhoto} alt="" aria-hidden="true" loading="lazy" />}
                       <span className="arena-icon-wrap"><ArenaIcon aria-hidden="true" /></span>
                       <span className="arena-copy">
                         <span className="arena-title">{arena.name}</span>
@@ -285,7 +298,7 @@ function Index() {
                   );
                 })}
               </div>
-              <div className="answer-feedback" aria-live="polite" data-correct={hasAnswered && selectedAnswer === currentQuestion.correctIndex}>
+              <div className="answer-feedback" aria-live="polite" data-correct={hasAnswered ? selectedAnswer === currentQuestion.correctIndex : undefined}>
                 {hasAnswered ? (
                   selectedAnswer === -1 ? (
                     <><XCircle aria-hidden="true" /> Time’s up. The answer was <strong>{currentQuestion.choices[currentQuestion.correctIndex]}</strong>.</>
